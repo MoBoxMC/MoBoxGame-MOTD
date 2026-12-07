@@ -1,0 +1,21 @@
+# MoBoxGame-MOTD 玩家与命令消息
+# 支持 & 颜色代码；新消息统一使用 {name} 形式的命名占位符。
+prefix: '&b[MoBoxGame] &r'
+
+general:
+  no-permission: '&c你没有权限执行这个操作。'
+  internal-error: '&c发生内部错误，请检查控制台日志。'
+
+motd:
+  usage: '&c用法：/motd <reload|test>'
+  reload-success: '&aMOTD 配置与消息已重新加载。'
+  reload-failed: '&cMOTD 重载失败，当前 MOTD 保持不变，请检查控制台日志。'
+  test-header: '&e当前随机 MOTD 预览：'
+  test-unavailable: '&c当前没有可用的 MOTD 配置。'
+
+console:
+  starting: 'MoBoxGame-MOTD 正在加载配置。'
+  loaded: 'MoBoxGame-MOTD 已启用，共加载 {motds} 套 MOTD。'
+  reloaded: 'MoBoxGame-MOTD 配置重载成功，共加载 {motds} 套 MOTD。'
+  reload-failed: 'MoBoxGame-MOTD 配置重载失败，已保留原 MOTD：{reason}'
+  stopped: 'MoBoxGame-MOTD 已停止。'

@@ -1,0 +1,12 @@
+config-version: 1
+motd:
+  enabled: true
+  random: true
+  default-entry: 'a'
+  entries:
+    - id: 'a'
+      line1: '<grey><bold>-=| <yellow><bold>MoBoxMC 墨盒次元 <grey><bold>| <light_purple><bold>PC 1.8-1.20 <grey><bold>|=-'
+      line2: '        <grey><bold>[ <aqua>交流群788524912 <grey><bold>]'
+    - id: 'b'
+      line1: '&7&l-=| &e&lMoBoxMC 墨盒次元 &7&l| &d&lPC 1.8-1.20 &7&l|=-'
+      line2: '        &7&l[ &b你可曾玩过1.20的猎人游戏？ &7&l]'

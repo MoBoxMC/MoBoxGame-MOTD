@@ -1,0 +1,12 @@
+name: MoBoxGame-MOTD
+main: org.moboxmc.MoBoxGame.MOTD.MoBoxGameMOTD
+version: 0.1.0-SNAPSHOT
+author: MoBoxMC
+description: MoBoxGame BungeeCord MOTD 插件
+website: https://github.com/MoBoxMC/MoBoxGame-MOTD
+depends: [MoBoxGame-Lib]
+
+permissions:
+  moboxgame.motd.admin:
+    default: op
+    description: 允许重载和预览服务器列表 MOTD

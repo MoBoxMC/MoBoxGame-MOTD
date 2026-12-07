@@ -1,0 +1,38 @@
+# MoBoxGame-MOTD 主配置
+# 配置版本用于后续迁移识别；当前版本为 1，未来版本会被拒绝加载。
+config-version: 1
+
+messages:
+  # 玩家与命令消息文件，必须位于插件数据目录内。
+  file: 'messages.yml'
+
+motd:
+  # 是否接管 BungeeCord 的服务器列表 MOTD。
+  # 默认启用。停用后不会修改 ServerPing 的任何字段。
+  enabled: true
+
+  # 是否在多套 MOTD 之间随机选择。
+  # false 时固定使用 default-entry；true 时每次 Ping 随机选择一套。
+  random: true
+
+  # random=false 时使用的 MOTD 标识，必须与下面某一项的 id 相同。
+  # 留空时使用第一套 MOTD。
+  default-entry: 'a'
+
+  # MOTD 列表，可以配置两套或更多套。
+  #
+  # line1 / line2 支持：
+  #   1. 传统 & 颜色码，例如 &7、&e、&l；
+  #   2. 旧服 MiniMessage 标签，例如 <grey>、<yellow>、<bold>、<light_purple>。
+  #
+  # line2 的前导空格会原样保留，用于复现旧服的第二行缩进。
+  entries:
+    # 方案 A：交流群 MOTD。
+    - id: 'a'
+      line1: '<grey><bold>-=| <yellow><bold>MoBoxMC 墨盒次元 <grey><bold>| <light_purple><bold>PC 1.8-1.20 <grey><bold>|=-'
+      line2: '        <grey><bold>[ <aqua>交流群788524912 <grey><bold>]'
+
+    # 方案 B：猎人游戏宣传 MOTD。
+    - id: 'b'
+      line1: '<grey><bold>-=| <yellow><bold>MoBoxMC 墨盒次元 <grey><bold>| <light_purple><bold>PC 1.8-1.20 <grey><bold>|=-'
+      line2: '        <grey><bold>[ <aqua>你可曾玩过1.20的猎人游戏？ <grey><bold>]'
