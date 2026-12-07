@@ -13,9 +13,15 @@ public final class MotdSettings {
     private final boolean enabled;
     private final boolean random;
     private final int defaultIndex;
+    private final PlayerCountSettings playerCounts;
     private final List<MotdEntry> entries;
 
     public MotdSettings(boolean enabled, boolean random, int defaultIndex, List<MotdEntry> entries) {
+        this(enabled,random,defaultIndex,PlayerCountSettings.none(),entries);
+    }
+
+    public MotdSettings(boolean enabled, boolean random, int defaultIndex,
+                        PlayerCountSettings playerCounts, List<MotdEntry> entries) {
         if (entries == null || entries.isEmpty()) {
             throw new IllegalArgumentException("至少需要配置一套 MOTD");
         }
@@ -25,6 +31,7 @@ public final class MotdSettings {
         this.enabled = enabled;
         this.random = random;
         this.defaultIndex = defaultIndex;
+        this.playerCounts = playerCounts == null ? PlayerCountSettings.none() : playerCounts;
         this.entries = Collections.unmodifiableList(new ArrayList<MotdEntry>(entries));
     }
 
@@ -38,6 +45,10 @@ public final class MotdSettings {
 
     public int getDefaultIndex() {
         return defaultIndex;
+    }
+
+    public PlayerCountSettings getPlayerCounts() {
+        return playerCounts;
     }
 
     public List<MotdEntry> getEntries() {

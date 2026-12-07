@@ -15,5 +15,8 @@ public class BungeeApiCompatibilityTest {
         assertNotNull(ServerPing.class.getMethod("getVersion"));
         assertNotNull(ServerPing.class.getMethod("getPlayers"));
         assertNotNull(ServerPing.class.getMethod("getFaviconObject"));
+        assertNotNull(ServerPing.Players.class.getMethod("setMax",int.class));
+        assertNotNull(ServerPing.Players.class.getMethod("setOnline",int.class));
+        assertNotNull(ServerPing.Players.class.getMethod("getSample"));
     }
 }

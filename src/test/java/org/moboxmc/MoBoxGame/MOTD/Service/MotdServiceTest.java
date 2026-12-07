@@ -29,6 +29,13 @@ public class MotdServiceTest {
     }
 
     @Test
+    public void randomSelectionCanUseBothConfiguredMotds() {
+        MotdService service = new MotdService(settings(true,0),new SequenceRandom());
+        assertTrue(service.nextDescription().contains("\u00A77A"));
+        assertEquals("b",service.selectEntry().getId());
+    }
+
+    @Test
     public void disabledMotdReturnsNull() {
         MotdSettings settings = new MotdSettings(false,true,0,entries());
         MotdService service = new MotdService(settings,new FixedRandom(0));
@@ -56,6 +63,15 @@ public class MotdServiceTest {
         @Override
         public int nextInt(int bound) {
             return value % bound;
+        }
+    }
+
+    private static final class SequenceRandom extends Random {
+        private int index;
+
+        @Override
+        public int nextInt(int bound) {
+            return index++ % bound;
         }
     }
 }

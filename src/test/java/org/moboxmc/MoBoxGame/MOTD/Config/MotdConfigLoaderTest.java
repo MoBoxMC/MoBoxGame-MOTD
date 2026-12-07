@@ -14,13 +14,15 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 public class MotdConfigLoaderTest {
     @Test
-    public void parsesTwoMotdsFromYaml() throws Exception {
+    public void parsesTwoMotdsPlayersAndVersionTextFromYaml() throws Exception {
         URL resource = getClass().getClassLoader().getResource("motd-test-config.yml");
         assertNotNull(resource);
         Config config = new YamlConfig(Paths.get(resource.toURI()));
@@ -32,8 +34,32 @@ public class MotdConfigLoaderTest {
         assertEquals(2,settings.getEntries().size());
         assertEquals("a",settings.getEntry(0).getId());
         assertEquals("b",settings.getEntry(1).getId());
+        assertTrue(settings.getEntry(0).getLine1().contains("PC 1.8-26.3"));
+        assertTrue(settings.getEntry(1).getLine1().contains("PC 1.8-26.3"));
         assertTrue(settings.getEntry(1).renderLegacy().startsWith("\u00A77\u00A7l-=|"));
         assertTrue(settings.getEntry(0).getLegacyLine2().startsWith("        \u00A77\u00A7l["));
+        assertTrue(settings.getPlayerCounts().isEnabled());
+        assertEquals(Integer.valueOf(2026),settings.getPlayerCounts().getMax());
+        assertNull(settings.getPlayerCounts().getOnline());
+    }
+
+    @Test
+    public void missingPlayersSectionKeepsOriginalCounts() {
+        MotdSettings settings = MotdConfigLoader.load(new MapConfig(minimalRoot()));
+        assertFalse(settings.getPlayerCounts().hasOverrides());
+    }
+
+    @Test
+    public void parsesExplicitOnlineOverride() {
+        Map<String,Object> root = minimalRoot();
+        Map<String,Object> players = section(root,"players");
+        players.put("enabled",true);
+        players.put("max",2026);
+        players.put("online",777);
+        MotdSettings settings = MotdConfigLoader.load(new MapConfig(root));
+        assertTrue(settings.getPlayerCounts().hasOverrides());
+        assertEquals(Integer.valueOf(2026),settings.getPlayerCounts().getMax());
+        assertEquals(Integer.valueOf(777),settings.getPlayerCounts().getOnline());
     }
 
     @Test

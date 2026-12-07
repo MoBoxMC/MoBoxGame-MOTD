@@ -15,6 +15,7 @@ import java.util.Set;
 public final class MotdConfigLoader {
     public static final int CURRENT_CONFIG_VERSION = 1;
     private static final int MAX_ENTRIES = 128;
+    private static final String DEFAULT_VERSION_TEXT = "PC 1.8-26.3";
 
     private MotdConfigLoader() {
     }
@@ -32,6 +33,10 @@ public final class MotdConfigLoader {
         }
         boolean enabled = config.getBoolean("motd.enabled",true);
         boolean random = config.getBoolean("motd.random",true);
+        String versionText = config.getString("motd.version-text",DEFAULT_VERSION_TEXT).trim();
+        if (versionText.isEmpty()) {
+            versionText = DEFAULT_VERSION_TEXT;
+        }
         Object rawEntries = config.get("motd.entries");
         if (!(rawEntries instanceof List)) {
             throw new ConfigException("motd.entries 必须是列表");
@@ -56,13 +61,46 @@ public final class MotdConfigLoader {
                 throw new ConfigException("MOTD 标识重复：" + id);
             }
             ids.add(id);
-            String line1 = requiredText(map,"line1",i);
-            String line2 = requiredText(map,"line2",i);
+            String line1 = applyVersionText(requiredText(map,"line1",i),versionText);
+            String line2 = applyVersionText(requiredText(map,"line2",i),versionText);
             entries.add(new MotdEntry(id,line1,line2));
         }
         String defaultId = config.getString("motd.default-entry","");
         int defaultIndex = findDefaultIndex(entries,defaultId);
-        return new MotdSettings(enabled,random,defaultIndex,entries);
+        PlayerCountSettings playerCounts = loadPlayerCounts(config);
+        return new MotdSettings(enabled,random,defaultIndex,playerCounts,entries);
+    }
+
+    private static PlayerCountSettings loadPlayerCounts(Config config) {
+        boolean enabled = config.getBoolean("players.enabled",true);
+        Integer max = optionalInt(config,"players.max");
+        Integer online = optionalInt(config,"players.online");
+        return new PlayerCountSettings(enabled,max,online);
+    }
+
+    private static Integer optionalInt(Config config, String path) {
+        if (!config.contains(path)) {
+            return null;
+        }
+        Object value = config.get(path);
+        if (value == null || String.valueOf(value).trim().isEmpty()) {
+            return null;
+        }
+        try {
+            int parsed = value instanceof Number
+                    ? ((Number) value).intValue()
+                    : Integer.parseInt(String.valueOf(value).trim());
+            if (parsed < 0) {
+                throw new ConfigException(path + " 不能小于 0");
+            }
+            return Integer.valueOf(parsed);
+        } catch (NumberFormatException e) {
+            throw new ConfigException(path + " 必须是整数",e);
+        }
+    }
+
+    private static String applyVersionText(String text, String versionText) {
+        return text.replace("{version}",versionText);
     }
 
     private static int findDefaultIndex(List<MotdEntry> entries, String defaultId) {

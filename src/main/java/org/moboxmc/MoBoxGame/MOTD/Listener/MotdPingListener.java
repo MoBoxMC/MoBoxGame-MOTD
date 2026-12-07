@@ -19,12 +19,12 @@ public final class MotdPingListener implements Listener {
     @EventHandler
     public void onProxyPing(ProxyPingEvent event) {
         MoBoxGameMOTD.RuntimeState runtime = plugin.getRuntime();
-        if (runtime == null || !runtime.getSettings().isEnabled()) {
+        if (runtime == null) {
             return;
         }
-        String description = runtime.getMotdService().nextDescription();
-        if (description != null) {
-            PingDescriptionApplier.apply(event.getResponse(),description);
-        }
+        String description = runtime.getSettings().isEnabled()
+                ? runtime.getMotdService().nextDescription()
+                : null;
+        PingDescriptionApplier.apply(event.getResponse(),description,runtime.getSettings().getPlayerCounts());
     }
 }

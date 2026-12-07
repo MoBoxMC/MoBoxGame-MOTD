@@ -4,15 +4,20 @@ MoBoxGame 系列 BungeeCord MOTD 插件。用于把旧服由 MiniMOTD 生成的�
 
 ## 功能
 
-- 监听 BungeeCord `ProxyPingEvent`，只修改 `ServerPing.description`。
-- 不修改版本、在线人数、玩家样本、favicon 或 Ping 返回对象本身。
+- 监听 BungeeCord `ProxyPingEvent`，只修改 `ServerPing.description` 和可选的玩家数。
+- 支持 `players.max`、`players.online` 覆盖；未配置的字段保持真实值。
+- 生产默认 `players.max: 2026`；默认不覆盖 `players.online`，继续显示真实在线人数。
+- 覆盖玩家数时保留玩家样本、版本、favicon 和 `ServerPing` 原对象字段。
 - 支持两套或更多 MOTD，支持 `random: true` 随机选择和 `random: false` 固定默认项。
 - 每套 MOTD 配置 `line1` / `line2`，保留第二行前导空格。
 - 支持传统 `&` 颜色码，也支持旧 MiniMessage 标签的内置轻量转换。
+- 支持 `motd.version-text` 配置和 `{version}` 占位符。
 - `/motd reload` 重载失败时保留当前 MOTD，不会清空。
 - `/motd test` 在聊天栏预览当前随机 MOTD。
 - 配置、消息、日志和模板注释均为中文。
 - 不写入任何凭据；插件没有数据库或远程服务配置。
+
+> 服务器头像由生产环境对话复制到 Bungee 的 `server-icon.png`，本插件不处理头像文件，也不修改 Ping 返回的 favicon。
 
 ## 环境与依赖
 
@@ -57,12 +62,13 @@ target/MoBoxGame-MOTD-0.1.0-SNAPSHOT.jar
 3. 启动一次代理，生成 `plugins/MoBoxGame-MOTD/config.yml` 与 `messages.yml`。
 4. 修改配置后执行 `/motd reload`，或重启代理。
 5. 执行 `/motd test` 检查两行内容、颜色和缩进。
+6. 服务器头像由生产环境对话复制到 Bungee 的 `server-icon.png`，插件运行时不修改 favicon。
 
 ### 必须停用旧 MiniMOTD
 
 生产环境如果仍安装旧 MiniMOTD，请先停用或移除 MiniMOTD。两个插件都会监听 BungeeCord Ping 并尝试接管 description，同时运行会造成重复接管、随机结果不可预期或看起来像配置未生效。
 
-**部署顺序：停止代理 → 移除/停用 MiniMOTD → 放入 MoBoxGame-MOTD 与 MoBoxGame-Lib → 启动代理 → 检查 `/motd test`。**
+**部署顺序：停止代理 → 移除/停用 MiniMOTD → 放入 MoBoxGame-MOTD 与 MoBoxGame-Lib → 复制 server-icon.png → 启动代理 → 检查 `/motd test`。**
 
 ## 配置
 
@@ -82,11 +88,39 @@ motd:
   enabled: true
   random: true
   default-entry: 'a'
+  version-text: 'PC 1.8-26.3'
   entries:
     - id: 'a'
-      line1: '<grey><bold>-=| <yellow><bold>MoBoxMC 墨盒次元 <grey><bold>| <light_purple><bold>PC 1.8-1.20 <grey><bold>|=-'
+      line1: '<grey><bold>-=| <yellow><bold>MoBoxMC 墨盒次元 <grey><bold>| <light_purple><bold>{version} <grey><bold>|=-'
       line2: '        <grey><bold>[ <aqua>交流群788524912 <grey><bold>]'
+
+players:
+  enabled: true
+  max: 2026
+  # online: 0
 ```
+
+### 玩家数覆盖
+
+| 配置 | 行为 |
+|---|---|
+| `players.enabled: false` 或缺少 `players` 节 | 不修改真实人数 |
+| `players.max` 存在 | 覆盖最大人数；生产模板默认 `2026` |
+| `players.max` 缺失 | 保留 BungeeCord 返回的真实 max |
+| `players.online` 缺失、留空或注释 | 保留真实在线人数 |
+| `players.online` 填写整数 | 显式覆盖在线人数 |
+
+覆盖 max 时会保留真实 online，覆盖 online 时会保留真实 max。玩家样本数组不会被替换，版本和 favicon 也不会改变。
+
+### 版本文案
+
+`motd.version-text` 是服务器列表中的展示文案，不是协议版本号。默认值按要求为：
+
+```text
+PC 1.8-26.3
+```
+
+MOTD 行中的 `{version}` 会被替换为这个值。上线前请按 Via 实际支持范围调整；`players.max: 2026` 是人数上限，不是 Minecraft 版本号。
 
 `line2` 的 8 个前导空格会原样保留。旧 MiniMessage 颜色与格式映射包括：
 
@@ -111,28 +145,30 @@ motd:
 |---|---|---|
 | `moboxgame.motd.admin` | op | 允许执行 `/motd reload` 与 `/motd test` |
 
-## 旧服 MOTD 复现
+## 旧 MOTD 复现
 
 默认模板内置两套：
 
 - 方案 A：`交流群788524912`
 - 方案 B：`你可曾玩过1.20的猎人游戏？`
 
-两套共享第一行：
+两套共享第一行（`{version}` 会替换为 `PC 1.8-26.3`）：
 
 ```text
-<grey><bold>-=| <yellow><bold>MoBoxMC 墨盒次元 <grey><bold>| <light_purple><bold>PC 1.8-1.20 <grey><bold>|=-
+<grey><bold>-=| <yellow><bold>MoBoxMC 墨盒次元 <grey><bold>| <light_purple><bold>{version} <grey><bold>|=-
 ```
 
-第二行均为 8 个前导空格加颜色标签。插件加载时转换为 `§7§l`、`§e§l`、`§d§l`、`§b§l`（`<aqua>` 后未关闭 `<bold>`，因此粗体继续生效），再写入 Bungee `ServerPing.description`，因此客户端看到的是旧服相同的颜色、粗体和两行缩进。
+第二行均为 8 个前导空格加颜色标签。插件加载时转换为 `§7§l`、`§e§l`、`§d§l`、`§b§l`（`<aqua>` 后未关闭 `<bold>`，因此粗体继续生效），再写入 Bungee `ServerPing.description`，客户端看到的颜色、粗体和两行缩进与旧服一致。
 
 ## 测试与 CI
 
-- `MotdConfigLoaderTest`：YAML 两套配置、未来版本拒绝、重复 ID 拒绝。
-- `MotdConfigServiceTest`：首次启动释放并解析默认配置模板。
+当前 18 个单元测试覆盖：
+
+- `MotdConfigLoaderTest`：两套配置、版本文本、max=2026、online 保持真实或显式覆盖、未来版本拒绝、重复 ID 拒绝。
+- `MotdConfigServiceTest`：首次启动释放默认模板并解析 max/version。
 - `BungeeApiCompatibilityTest`：Ping description 与 ServerPing 必需 API 存在。
-- `MotdServiceTest`：随机开关、固定默认项、禁用状态。
-- `MiniMessageCompatTest`：旧 MiniMessage、传统 `&` 码、关闭标签。
-- `PingDescriptionApplierTest`：只改 description，版本/人数/样本/favicon 对象不变。
+- `MotdServiceTest`：随机开关、固定默认项、两套随机条目、禁用状态。
+- `MiniMessageCompatTest`：旧 MiniMessage、传统 `&` 码、关闭标签、8 空格缩进。
+- `PingDescriptionApplierTest`：description、max、online 覆盖，样本/版本/favicon 不变。
 - `.github/workflows/build.yml`：构建、测试、JAR 边界与 Java 8 字节码检查。
 - `.github/workflows/release.yml`：`v*` 标签触发构建并发布 JAR 与 `SHA256SUMS.txt`。

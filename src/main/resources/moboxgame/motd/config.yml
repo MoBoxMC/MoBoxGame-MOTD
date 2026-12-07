@@ -8,7 +8,7 @@ messages:
 
 motd:
   # 是否接管 BungeeCord 的服务器列表 MOTD。
-  # 默认启用。停用后不会修改 ServerPing 的任何字段。
+  # 默认启用。停用后不会修改 ServerPing 的 description。
   enabled: true
 
   # 是否在多套 MOTD 之间随机选择。
@@ -19,20 +19,37 @@ motd:
   # 留空时使用第一套 MOTD。
   default-entry: 'a'
 
+  # 版本范围展示文本。它只是服务器列表中的展示文案，不是协议版本号。
+  # 默认按当前生产文案设置为 PC 1.8-26.3；上线前请按 Via 实际支持范围调整。
+  version-text: 'PC 1.8-26.3'
+
   # MOTD 列表，可以配置两套或更多套。
   #
   # line1 / line2 支持：
   #   1. 传统 & 颜色码，例如 &7、&e、&l；
-  #   2. 旧服 MiniMessage 标签，例如 <grey>、<yellow>、<bold>、<light_purple>。
+  #   2. 旧服 MiniMessage 标签，例如 <grey>、<yellow>、<bold>、<light_purple>；
+  #   3. {version} 占位符，会替换为 motd.version-text。
   #
   # line2 的前导空格会原样保留，用于复现旧服的第二行缩进。
   entries:
     # 方案 A：交流群 MOTD。
     - id: 'a'
-      line1: '<grey><bold>-=| <yellow><bold>MoBoxMC 墨盒次元 <grey><bold>| <light_purple><bold>PC 1.8-1.20 <grey><bold>|=-'
+      line1: '<grey><bold>-=| <yellow><bold>MoBoxMC 墨盒次元 <grey><bold>| <light_purple><bold>{version} <grey><bold>|=-'
       line2: '        <grey><bold>[ <aqua>交流群788524912 <grey><bold>]'
 
     # 方案 B：猎人游戏宣传 MOTD。
     - id: 'b'
-      line1: '<grey><bold>-=| <yellow><bold>MoBoxMC 墨盒次元 <grey><bold>| <light_purple><bold>PC 1.8-1.20 <grey><bold>|=-'
+      line1: '<grey><bold>-=| <yellow><bold>MoBoxMC 墨盒次元 <grey><bold>| <light_purple><bold>{version} <grey><bold>|=-'
       line2: '        <grey><bold>[ <aqua>你可曾玩过1.20的猎人游戏？ <grey><bold>]'
+
+players:
+  # 是否启用服务器列表玩家数覆盖。配置缺失或为 false 时不修改真实人数。
+  enabled: true
+
+  # 服务器列表显示的最大人数。生产默认值按需求设为 2026。
+  # 配置缺失时保留 BungeeCord 返回的真实 max。
+  max: 2026
+
+  # 服务器列表显示的在线人数。
+  # 默认不配置该键，表示保持真实在线人数；需要覆盖时取消注释并填写整数。
+  # online: 0
