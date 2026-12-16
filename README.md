@@ -13,7 +13,7 @@ MoBoxGame 系列 BungeeCord MOTD 插件。用于把旧服由 MiniMOTD 生成的�
 - 支持传统 `&` 颜色码，也支持旧 MiniMessage 标签的内置轻量转换。
 - 支持 `motd.version-text` 配置和 `{version}` 占位符。
 - `/motd reload` 重载失败时保留当前 MOTD，不会清空。
-- `/motd test` 在聊天栏预览当前随机 MOTD。
+- `/motd test` 预览当前 MOTD；维护时显示维护提示。
 - 配置、消息、日志和模板注释均为中文。
 - 不写入任何凭据；插件没有数据库或远程服务配置。
 
@@ -136,14 +136,36 @@ MOTD 行中的 `{version}` 会被替换为这个值。上线前请按 Via 实际
 
 ## 命令与权限
 
+在 **Bungee 控制台**输入以下命令时去掉 `/`。游戏内管理员须已通过 Auth，并在代理端持有 `moboxgame.motd.admin`。后端 OP、维护白名单都不自动获得该权限。
+
 | 命令 | 说明 |
 |---|---|
-| `/motd reload` | 原子重载配置与消息；失败时保留当前 MOTD |
-| `/motd test` | 在聊天栏预览当前随机 MOTD |
+| `/motd maintenance on` | 开启维护，立即限制新登录，不踢已在线玩家 |
+| `/motd maintenance status` | 只查询状态，简写 `/motd maintenance` |
+| `/motd maintenance off` | 关闭维护，恢复普通 MOTD 和登录流程 |
+| `/motd test` | 预览当前描述；维护时只显示维护提示 |
+| `/motd reload` | 重载配置与消息，失败保留旧配置；不切换维护状态 |
 
-| 权限 | 默认 | 说明 |
-|---|---|---|
-| `moboxgame.motd.admin` | op | 允许执行 `/motd reload` 与 `/motd test` |
+### 维护模式
+
+首次安装默认关闭。开启后，列表最终描述为 `服务器维护中......`，保留原有头像、协议版本、玩家样本和人数展示规则（默认真实在线数 / 2026）。即使 `motd.enabled: false`，维护提示仍生效。
+
+**白名单默认空。** 只从代理数据目录的 `plugins/MoBoxGame-MOTD/maintenance-whitelist.txt` 读取，不随 JAR 生成，不从公开 YAML、权限组或 OP 名单取值。文件不存在、为空、不可读或有任一非法行时，维护期间拒绝全部新登录。请保留 Bungee 控制台访问。
+
+1. 在代理上单独创建此私有文件，只允许运维与代理进程读取，勿提交、打包或上传。UTF-8，每行一个名字（1–16 个英文字母、数字或下划线），忽略行首尾空白、空行和 `#` 开头的注释。示例仅说明格式：
+
+   ```text
+   # 示例，不要直接用于生产
+   Example_One
+   Example_Two
+   ```
+
+2. 启动、`/motd maintenance on` 和 `/motd reload` 时读取。修改或删除文件后执行 `/motd reload`；登录只读内存快照。名单异常时不沿用旧名单，日志不打印名单。普通 MOTD 配置重载失败也不阻止撤销白名单。
+3. 仅完整名称匹配，忽略大小写，无通配符、OP 或管理权限旁路。其他新登录收到 `服务器维护中，请稍后`；已有拒绝及其原因优先。白名单不授予权限、不跳过 Auth。**离线模式下用户名并非身份证明。** 已在线玩家不受影响，断开重连按新登录处理。
+
+开关由本代理数据目录中的空标记文件 `plugins/MoBoxGame-MOTD/maintenance.enabled` 持久化，开启时创建、关闭时删除。保存失败时保留原状态。升级无需改写旧配置或消息文件。重启后可在控制台执行 `motd maintenance status` 核对。若管理员在名单外，使用控制台关闭维护。
+
+**与 Proxy 的维护开关独立。** 请先用 `moboxproxy maintenance status` 核对另一道限制。若希望名单内玩家正常进入，不要同时开启 Proxy 的全局维护。此插件不更改 Proxy、Auth 或其他插件的决策。
 
 ## 旧 MOTD 复现
 
@@ -162,8 +184,9 @@ MOTD 行中的 `{version}` 会被替换为这个值。上线前请按 Via 实际
 
 ## 测试与 CI
 
-当前 18 个单元测试覆盖：
+当前 26 个单元测试覆盖：
 
+- `MaintenanceTest`：命令鉴权、重启恢复、写失败、旧配置、私有名单缺失/变更/撤销、事件优先级与拒绝原因。
 - `MotdConfigLoaderTest`：两套配置、版本文本、max=2026、online 保持真实或显式覆盖、未来版本拒绝、重复 ID 拒绝。
 - `MotdConfigServiceTest`：首次启动释放默认模板并解析 max/version。
 - `BungeeApiCompatibilityTest`：Ping description 与 ServerPing 必需 API 存在。

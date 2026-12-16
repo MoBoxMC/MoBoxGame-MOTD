@@ -8,5 +8,5 @@ depends: [MoBoxGame-Lib]
 
 permissions:
   moboxgame.motd.admin:
-    default: op
-    description: 允许重载和预览服务器列表 MOTD
+    # 代理端显式授权；后端 OP 和维护白名单均不自动获得此权限。
+    description: 允许管理维护模式、重载和预览服务器列表 MOTD

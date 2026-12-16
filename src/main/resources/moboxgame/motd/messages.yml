@@ -7,11 +7,18 @@ general:
   internal-error: '&c发生内部错误，请检查控制台日志。'
 
 motd:
-  usage: '&c用法：/motd <reload|test>'
+  usage: '&c用法：/motd <reload|test|maintenance on/off/status>'
   reload-success: '&aMOTD 配置与消息已重新加载。'
   reload-failed: '&cMOTD 重载失败，当前 MOTD 保持不变，请检查控制台日志。'
-  test-header: '&e当前随机 MOTD 预览：'
+  test-header: '&e当前 MOTD 预览：'
   test-unavailable: '&c当前没有可用的 MOTD 配置。'
+
+# 维护状态由命令持久化。列表文案和登录理由固定，不加消息前缀。
+maintenance:
+  usage: '&e用法：/motd maintenance <on|off|status>'
+  enabled: '&e服务器维护模式：已开启。'
+  disabled: '&a服务器维护模式：已关闭。'
+  failed: '&c维护状态保存失败，已保留原状态，请检查控制台日志。'
 
 console:
   starting: 'MoBoxGame-MOTD 正在加载配置。'

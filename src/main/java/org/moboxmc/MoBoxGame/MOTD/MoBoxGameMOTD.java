@@ -10,10 +10,13 @@ import org.moboxmc.MoBoxGame.MOTD.Command.MotdCommand;
 import org.moboxmc.MoBoxGame.MOTD.Config.MotdConfigLoader;
 import org.moboxmc.MoBoxGame.MOTD.Config.MotdConfigService;
 import org.moboxmc.MoBoxGame.MOTD.Config.MotdSettings;
+import org.moboxmc.MoBoxGame.MOTD.Listener.MaintenanceListener;
 import org.moboxmc.MoBoxGame.MOTD.Listener.MotdPingListener;
+import org.moboxmc.MoBoxGame.MOTD.Service.MaintenanceService;
 import org.moboxmc.MoBoxGame.MOTD.Service.MotdService;
 
 import java.io.File;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.logging.Level;
@@ -21,13 +24,14 @@ import java.util.logging.Level;
 /**
  * MoBoxGame-MOTD BungeeCord 插件入口。
  *
- * 插件只修改 ProxyPingEvent 返回对象的 description 字段，不触碰版本、人数、
+ * 插件管理列表描述、人数展示和维护登录检查，不触碰协议版本、
  * 玩家样本或 favicon；重载时先构建完整新快照，再原子替换运行时状态。
  */
 public final class MoBoxGameMOTD extends Plugin {
     private static final String LIB_PLUGIN_NAME = "MoBoxGame-Lib";
 
     private LibApi lib;
+    private MaintenanceService maintenance;
     private volatile RuntimeState runtime;
 
     @Override
@@ -38,10 +42,16 @@ public final class MoBoxGameMOTD extends Plugin {
                 throw new IllegalStateException("无法创建插件数据目录：" + dataFolder);
             }
             lib = requireSharedLib();
-            RuntimeState next = loadRuntime();
+            RuntimeState next = loadRuntime(getDataFolder().toPath());
             runtime = next;
+            maintenance = new MaintenanceService(dataFolder.toPath(),lib.getPlatform().getLogger());
             getProxy().getPluginManager().registerListener(this,new MotdPingListener(this));
-            getProxy().getPluginManager().registerCommand(this,new MotdCommand(this));
+            getProxy().getPluginManager().registerListener(this,new MaintenanceListener(maintenance));
+            if (maintenance.isEnabled()) {
+                lib.getPlatform().getLogger().warn("MoBoxGame-MOTD 已恢复维护模式，仅允许白名单新登录");
+            }
+            getProxy().getPluginManager().registerCommand(this,
+                    new MotdCommand(this::getRuntime,this::reloadPlugin,maintenance));
             logInfo(next,"console.starting");
             logInfo(next,"console.loaded","motds",String.valueOf(next.getSettings().getEntries().size()));
         } catch (RuntimeException e) {
@@ -62,10 +72,12 @@ public final class MoBoxGameMOTD extends Plugin {
     /**
      * 重载配置与消息。只有完整解析成功后才替换当前运行时快照。
      */
-    public boolean reloadPlugin() {
+    public synchronized boolean reloadPlugin() {
+        // 名单撤销独立生效，即使普通 MOTD 配置解析失败也不沿用旧名单。
+        maintenance.reloadWhitelist();
         RuntimeState old = runtime;
         try {
-            RuntimeState next = loadRuntime();
+            RuntimeState next = loadRuntime(getDataFolder().toPath());
             runtime = next;
             logInfo(next,"console.reloaded","motds",String.valueOf(next.getSettings().getEntries().size()));
             return true;
@@ -75,8 +87,8 @@ public final class MoBoxGameMOTD extends Plugin {
         }
     }
 
-    private RuntimeState loadRuntime() {
-        ConfigService configService = new MotdConfigService(getDataFolder().toPath());
+    static RuntimeState loadRuntime(Path directory) {
+        ConfigService configService = new MotdConfigService(directory);
         MessageService messages = new YamlMessageService(configService.getMessages());
         MotdSettings settings = MotdConfigLoader.load(configService.getConfig());
         MotdService motdService = new MotdService(settings);

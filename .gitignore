@@ -14,3 +14,7 @@ Thumbs.db
 logs/
 .env
 *.local
+
+# 代理运行时私有文件，禁止随源码发布
+maintenance-whitelist.txt*
+maintenance.enabled

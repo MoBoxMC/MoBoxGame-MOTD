@@ -24,10 +24,20 @@ $entries = & jar tf $output
 if ($LASTEXITCODE -ne 0) {
     throw "无法检查插件 JAR 内容：$output"
 }
-foreach ($required in @('bungee.yml','org/moboxmc/MoBoxGame/MOTD/MoBoxGameMOTD.class','moboxgame/motd/config.yml','moboxgame/motd/messages.yml')) {
+foreach ($required in @(
+    'bungee.yml',
+    'org/moboxmc/MoBoxGame/MOTD/MoBoxGameMOTD.class',
+    'org/moboxmc/MoBoxGame/MOTD/Listener/MaintenanceListener.class',
+    'org/moboxmc/MoBoxGame/MOTD/Service/MaintenanceService.class',
+    'moboxgame/motd/config.yml',
+    'moboxgame/motd/messages.yml'
+)) {
     if ($entries -notcontains $required) {
         throw "MOTD JAR 缺少条目：$required"
     }
+}
+if ($entries -match '(^|/)(maintenance-whitelist\.txt.*|maintenance\.enabled)$') {
+    throw 'MOTD JAR 中发现私有维护文件，停止发布。'
 }
 $sharedLibEntries = @($entries | Where-Object { $_ -like 'org/moboxmc/MoBoxGame/Lib/*' })
 if ($sharedLibEntries.Count -gt 0) {

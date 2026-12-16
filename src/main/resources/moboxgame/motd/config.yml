@@ -7,8 +7,10 @@ messages:
   file: 'messages.yml'
 
 motd:
+  # 维护名单只读插件数据目录下的 maintenance-whitelist.txt，勿在此配置玩家名。
+  # 私有文件缺失或为空时，维护期间拒绝所有新登录。变更名单后执行 /motd reload。
   # 是否接管 BungeeCord 的服务器列表 MOTD。
-  # 默认启用。停用后不会修改 ServerPing 的 description。
+  # 关闭后不改普通描述。独立维护模式仍优先显示维护提示，使用 /motd maintenance on|off|status 管理。
   enabled: true
 
   # 是否在多套 MOTD 之间随机选择。
